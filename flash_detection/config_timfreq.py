@@ -103,41 +103,42 @@ params = {
     
     # Text ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     "INTRO_HEADING"   : f"Welcome to the ",
-    "INTRO_TEXT_TASK" : f"When the experiment starts, you will see a white cross in the center of the screen.\n"
-                        "Please look at the cross for the entire duration of the task.\n\n"
-                        "Your task is to count how many times the cross twitches.\n "
-                        "There may be 0, 1, 2 or 3 twitches.\n\n"
-                        "If you counted well and were fast enough, the cross will change color to bright blue.\n"
-                        "If you made a mistake or were too slow, the cross will change color to bright yellow.\n\n"
+    "INTRO_TEXT_TASK" : f"When the task starts, you will see a small white + symbol in the center of the screen.\n"
+                        "Please keep looking at it for the entire duration of the task (12 min).\n\n"
+                        "From time to time, a white circle will briefly replace the + symbol.\n"
+                        "Your job is to count how many times you see the circle appear and press the corresponding button.\n "
+                        "The circle may flash either once or twice.\n\n"
+                        "If you counted correctly and were fast enough, the + symbol will change color to bright blue.\n"
+                        "If you made a mistake or were too slow, the + symbol will change color to bright yellow.\n\n"
                         "You will also hear a series of sounds. These are unrelated to your task.\n"
-                        "Sometimes, there will be no sound for a while. "
-                        "During this time, please just relax and stay still.\n\n"
                         f"We will repeat this task {n_blocks} times.\n"
-                        "You will have short breaks in between.\n\n\n"
-                        "It is very very important that you DO NOT MOVE your arms, legs, or head until the break.\n\n"
-                        "Thank you and good luck!\n\n\n"
-                        "Whenever you are ready, press any button.",
-    "INTRO_TEXT_LOC"  :  f"When the experiment starts, you will see a white cross in the center of the screen.\n"
-                        "Please look at the cross for the entire duration of the task.\n\n"
+                        "You will have short breaks in between each repetition.\n\n\n"
+                        "It is very important that you try to NOT MOVE your arms, legs, or head until the break.\n\n"
+                        "Thank you so much and good luck!\n\n\n"
+                        "Whenever you are ready to start, press any button.",
+    "INTRO_TEXT_LOC"  :  f"When the task starts, you will see a white + symbol in the center of the screen.\n"
+                        "Please look at the + symbol for the entire duration of the task (10 min).\n\n"
                         "You will hear a series of short sounds (animals, speech, or tools).\n"
                         "Sometimes, the same sound will play twice in a row.\n"
                         "When you hear a sound repeat, press any button as fast as you can.\n\n"
-                        "If you you were correct and fast enough, the cross will change color to cyan.\n"
-                        "If you made a mistake or were too slow, the cross will change color to yellow.\n\n"
+                        "If you you were correct and fast enough, the + symbol will change color to bright blue.\n"
+                        "If you made a mistake or were too slow, the + symbol will change color to bright yellow.\n\n"
                         "Each sound series will be separated by a longer silent period.\n"
                         "During these periods, please just relax and stay still.\n\n"
-                        "It is very important that you do NOT move your arms, legs, or head until the break.\n\n"
+                        "It is very important that you try to NOT MOVE your arms, legs, or head until the break.\n\n"
                         "Thank you so much and good luck!\n\n\n"
                         "Whenever you are ready to start, press any button.",
+
+    "MRI_HEADING"  : "SCANNER CALIBRATION",
+    "MRI_TEXT"     : "Please do not move. The scanner is calibrating.\n\n"
+                     "You will shortly have a break.\n"
+                     "Please try to NOT MOVE your body or head until the break.\n\n"
+                     "Thank you very much!",
 
     "REST_HEADING" : "BREAK TIME",
     "REST_TEXT"    : "\n\nPlease take a moment to rest and move your body as needed.\n\n"
                      "Whenever you are ready to continue, press any button.",
     
-    "MRI_HEADING"  : "SCANNER CALIBRATION",
-    "MRI_TEXT"     : "Please do not move. Stay still for a few moments.\n\n"
-                     "Do not move your body or head until the break.\n\n"
-                     "Thank you!",
 
     "TASK_END_HEADING" : "You have reached the end of the ", 
     "TASK_END_TEXT"    : "Thank you so much!\n\n",
@@ -149,7 +150,7 @@ params = {
 }
 
 # 02. FUNCTIONS -------------------------------------------------------------------------
-def feedback_flash(current_event, response, good, bad):
+def feedback_flash(current_event, response, good, bad, run_performance):
     '''
     Determines the response category for a given response in the flash counting task.
     Gives feedback by changing the color of the fixation cross.
@@ -162,7 +163,7 @@ def feedback_flash(current_event, response, good, bad):
 
     Returns:
     - perfo_code: The response category (str).
-    - trial_performance: Tracking performance across trials (dict).
+    - run_performance: Tracking performance across trials (dict).
     '''
     perfo_code = None
     
@@ -176,22 +177,22 @@ def feedback_flash(current_event, response, good, bad):
         # ----- Correct count -----
         if current_event_str == response_str:
             good.present()
-            trial_performance["CORRECT"] += 1
+            run_performance["CORRECT"] += 1
             perfo_code = "CORRECT"
         
         # ----- Incorrect count ----- 
         else:
             bad.present()
-            trial_performance["INCORRECT"] += 1
+            run_performance["INCORRECT"] += 1
             perfo_code = "INCORRECT"
    
     # ----- No response trials ----- 
     else:
         bad.present()
-        trial_performance["INCORRECT"] += 1
+        run_performance["INCORRECT"] += 1
         perfo_code = "INCORRECT"
 
-    return perfo_code, trial_performance
+    return perfo_code, run_performance
 
 def twitch(stimulus, duration, isi, screen, clock, keyboard):
     '''

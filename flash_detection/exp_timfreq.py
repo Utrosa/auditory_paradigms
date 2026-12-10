@@ -44,7 +44,7 @@ control.defaults.window_size = params["CANVAS_SIZE"] # relevant when running in 
 control.defaults.window_no_frame = True              # relevant when running in window mode
 
 # Initialize the experiment with a name following BIDS specification
-exp = design.Experiment(name = "color_devLoc")
+exp = design.Experiment(name = "devLoc")
 control.initialize(exp)
 
 # 04. CREATE & PRELOAD THE STIMULI -------------------------------------------------------
@@ -143,7 +143,7 @@ control.start(skip_ready_screen=True)
 ## ---------------------------------------------------------------------------------------
 ## TWITCH COUNTING TASK
 ## ---------------------------------------------------------------------------------------
-task_name = "counting"
+task_name = "flash counting"
 
 # Present instructions for the counting task and wait a minimal time needed to read them.
 instructions_task.present()
@@ -188,18 +188,19 @@ for run in range(no_runs):
 	keyboard.wait(keys=[misc.constants.K_s]); keyboard.wait(keys=[misc.constants.K_s])
 	keyboard.wait(keys=[misc.constants.K_s]); keyboard.wait(keys=[misc.constants.K_s])
 	
-	# Mark the starting time of the task.
-	task_start_time = exp.clock.time
-	print(f"Task start: {task_start_time - run_start_time}")
+	# # Mark the starting time of the task.
+	# task_start_time = exp.clock.time
+	# print(f"Task start: {task_start_time - run_start_time}")
 	
 	# Play the audio stimuli
 	main_audio_values.play()
 
+	# Mark the starting time of the task.
+	task_start_time = exp.clock.time
+	print(f"Task start: {task_start_time - run_start_time}")
+	
 	# While playing the main task audiofile, flash the disk.
 	while main_audio_values.is_playing:
-
-		# Check if quit key is pressed
-		keyboard.check(keys=[misc.constants.K_y])
 
 		# Iterate through the flashes programmed for the current run.
 		for _, row in flash_run.iterrows():
@@ -239,7 +240,6 @@ for run in range(no_runs):
 
 				# ------ Key-press trials ------ 
 				if keys and keys[0] != 115:  # 115 is "s" from scanner sync box
-					response = keys[-1]      # If multiple, we take the last key
 
 					# Get time of key press
 					key_press_time = exp.clock.time / 1000
@@ -248,11 +248,13 @@ for run in range(no_runs):
 					rt = (exp.clock.time - response_time_start) / 1000
 
 					# Show feedback
+					response = keys[-1] # If multiple, we take the last key
 					perfo_code, run_performance = feedback_flash(
-						row["n_reps"], # Actual number of flashes
-						response,      # Participant's count
-						correct,       # Fixation cross for correct responses
-						wrong          # Fixation cross for incorrect responses
+						row["n_reps"],  # Actual number of flashes
+						response,       # Participant's count
+						correct,        # Fixation cross for correct responses
+						wrong,          # Fixation cross for incorrect responses
+						run_performance # Dict to store run-level performance
 					)
 					
 					# Log the responses
@@ -265,10 +267,11 @@ for run in range(no_runs):
 			# ------ No-key trials ------   
 			if not response:
 				perfo_code, run_performance = feedback_flash(
-					row["n_reps"], # Actual number of flashes
-					response,      # Participant's count
-					correct,       # Fixation cross for correct responses
-					wrong          # Fixation cross for incorrect responses
+					row["n_reps"],  # Actual number of flashes
+					response,       # Participant's count
+					correct,        # Fixation cross for correct responses
+					wrong,          # Fixation cross for incorrect responses
+					run_performance # Dict to store run-level performance
 				)
 				exp.clock.wait(params["MAX_FEEDBACK_TIME"])
 				canvas.present() # Refresh the screen
@@ -293,7 +296,7 @@ for run in range(no_runs):
 	# When the MRI QU signals acquistion end, show text with performance updates.
 	mainTask_performance = f'Correct: {run_performance["CORRECT"]}, Wrong: {run_performance["INCORRECT"]}'
 	percent_correct = f'Percentage correct: {round((run_performance["CORRECT"] / len(flash_run)) * 100)} %'
-	mainTask_progress = f'Blocks completed: {run_idx} / {no_runs}'
+	mainTask_progress = f'Runs completed: {run_idx} / {no_runs}'
 	mainTask_rest = stimuli.TextScreen(
 		params["REST_HEADING"], 
 		mainTask_performance + f"\n\n{percent_correct}" + f"\n\n{mainTask_progress}" + "\n\n" + params["REST_TEXT"],

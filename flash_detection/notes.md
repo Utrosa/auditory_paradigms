@@ -1,19 +1,12 @@
 # PARAMETERS
 ## 01. Experiment's structure
 
-
 ## 02. Stimuli
 
-## 03. Independent variable: Timing deviancy
-- timing deviants
-- timing deviant location in the stimulus (tone idx)
-- timing deviant type (standard, early, or late)
+## 03. Independent variable: Tone Timing and Pitch
 
-## 04. Control variables: Frequency deviancy
-- frequency deviants
-- frequency deviant location in the stimulus (tone idx)
-- frequency deviant repetition in the trial (rep idx)
-- frequency deviant type (standard, higher, or lower)
+## 04. Control variables
+
 
 ## 05. Variables to save
 - difference between standard and deviant for timing deviants
