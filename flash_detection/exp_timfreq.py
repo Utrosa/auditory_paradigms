@@ -1,5 +1,5 @@
 #! /usr/bin/env python
-# Time-stamp: <20-11-2026, m.utrosa@bcbl.eu>
+# Time-stamp: <14-12-2026, m.utrosa@bcbl.eu>
 '''
 Requires Expyriment version 1.0.0
 TODO: log events
@@ -165,22 +165,22 @@ for run in range(no_runs):
 	flash_log.write("onset\tduration\ttrial_type\tresponse_time\n")
 	run_performance = {"CORRECT": 0, "INCORRECT": 0}
 
-	# Extract variables specific to the current run
+	# Extract variables specific to the current run.
 	run_idx = run + 1
 	flash_run = df_flash[df_flash["run_idx"] == run_idx]
-	print(len(flash_run))
+	print(flash_run.head()) #### CHECK
+	print(len(flash_run)) #### CHECK
 	main_audio_values = main_audio.get(f"run-{run_idx:02d}")
 
-	# Check if quit key is pressed
+	# Check if quit key is pressed.
 	keyboard.check(keys=[misc.constants.K_y])	
 
-	# Wait for onset of the functional sequence
+	# Wait for onset of the functional sequence.
 	keyboard.wait(keys=[misc.constants.K_s])
 	canvas.present()
 
-	# Mark the start of the functional sequence
+	# Mark the start of the functional sequence.
 	run_start_time = exp.clock.time
-
 	print(f"---- RUN:{run_idx} ----")
 	print(f"Run start: {run_start_time}")
 	
@@ -197,78 +197,57 @@ for run in range(no_runs):
 	main_audio_values.play()
 	
 	# While playing the main task audiofile, flash the disk.
-	while main_audio_values.is_playing:
+	for count, row in flash_run.iterrows():
+		
+		# Extract isi and flash duration programmed for the current run.
+		isi = row.isi
+		n_reps = int(row.n_reps)
+		flash_duration = params["FLASH_DURATION"]
 
-		# Iterate through the flashes programmed for the current run.
-		for _, row in flash_run.iterrows():
-
-			# Extract isi and flash duration
-			isi = row.isi
-			n_reps = int(row.n_reps)
-			flash_duration = params["FLASH_DURATION"]
-
-			# Wait until the onset time for the distractor
-			while exp.clock.time - task_start_time < row.onset:
-				if not main_audio_values.is_playing:
-					break
-			
+		# Wait until the onset time for the distractor
+		while exp.clock.time - task_start_time < row.onset:
 			if not main_audio_values.is_playing:
 				break
-			
-			# Start twitch at onset
-			twons = exp.clock.time
-			twitch(
-					stimulus = circle,
-					duration = flash_duration,
-					isi      = isi,
-					screen   = canvas,
-					exp      = exp,
-					keyboard = keyboard,
-					n_reps   = n_reps
-					)
-			twend = exp.clock.time
-			print(f"Actual twitch duration: {abs((twons - task_start_time) - (twend - task_start_time))}")
-			print(f"Programmed twitch duration: {row.duration}\n\n")
+		
+		if not main_audio_values.is_playing:
+			break
+		
+		# Start twitch at onset
+		twons = exp.clock.time
+		twitch(
+				stimulus = circle,
+				duration = flash_duration,
+				isi      = isi,
+				screen   = canvas,
+				exp      = exp,
+				keyboard = keyboard,
+				n_reps   = n_reps
+				)
+		twend = exp.clock.time
+		# print(f"Actual twitch duration: {abs((twons - task_start_time) - (twend - task_start_time))}")
+		# print(f"Programmed twitch duration: {row.duration}\n\n")
 
-			# Collect responses only if twitched & within max response period
-			response, rt, perfo_code, keys = None, None, None, None
-			response_time_start = exp.clock.time
+		# Collect responses only if twitched & within max response period
+		response, rt, perfo_code, keys = None, None, None, None
+		response_time_start = exp.clock.time
 
-			# Check for key presses with max response time
-			while exp.clock.time - response_time_start < params["MAX_RESPONSE_TIME"]:
+		# Check for key presses with max response time
+		while exp.clock.time - response_time_start < params["MAX_RESPONSE_TIME"]:
 
-				# Non-blocking function to check for pressed keys
-				keys = keyboard.read_out_buffered_keys()
+			# Non-blocking function to check for pressed keys
+			keys = keyboard.read_out_buffered_keys()
 
-				# ------ Key-press trials ------ 
-				if keys and keys[0] != 115:  # 115 is "s" from scanner sync box
+			# ------ Key-press trials ------ 
+			if keys and keys[0] != 115:  # 115 is "s" from scanner sync box
 
-					# Get time of key press
-					key_press_time = exp.clock.time / 1000
-					
-					# Get reaction time
-					rt = ((exp.clock.time - task_start_time) - (response_time_start - task_start_time)) / 1000
+				# Get time of key press
+				key_press_time = exp.clock.time / 1000
+				
+				# Get reaction time
+				rt = ((exp.clock.time - task_start_time) - (response_time_start - task_start_time)) / 1000
 
-					# Show feedback
-					response = keys[-1] # If multiple, we take the last key
-					perfo_code, run_performance = feedback_flash(
-						row["n_reps"],  # Actual number of flashes
-						response,       # Participant's count
-						correct,        # Fixation cross for correct responses
-						wrong,          # Fixation cross for incorrect responses
-						run_performance # Dict to store run-level performance
-					)
-					
-					# Log the responses
-					flash_log.write(f"{key_press_time - task_start_time}\t0\t{chr(response)}\t{rt}\n")
-
-					# Refresh the screen after max time for seeing feedback
-					exp.clock.wait(params["MAX_FEEDBACK_TIME"])
-					canvas.present() # Refresh the screen
-					break
-
-			# ------ No-key trials ------   
-			if not response:
+				# Show feedback
+				response = keys[-1] # If multiple, we take the last key
 				perfo_code, run_performance = feedback_flash(
 					row["n_reps"],  # Actual number of flashes
 					response,       # Participant's count
@@ -276,17 +255,32 @@ for run in range(no_runs):
 					wrong,          # Fixation cross for incorrect responses
 					run_performance # Dict to store run-level performance
 				)
+				
+				# Log the responses
+				flash_log.write(f"{key_press_time - task_start_time}\t0\t{chr(response)}\t{rt}\n")
+
+				# Refresh the screen after max time for seeing feedback
 				exp.clock.wait(params["MAX_FEEDBACK_TIME"])
 				canvas.present() # Refresh the screen
 
-	# Rename the logs according to BIDS standard
-	flash_log.rename(f"sub-{exp.subject:02d}_ses-{sesID:02d}_task-flash_ts-{ts}_events.tsv")
-	
-	# Save the run-level log
-	flash_log.save()
+		# ------ No-key trials ------   
+		if not response:
+			perfo_code, run_performance = feedback_flash(
+				row["n_reps"],  # Actual number of flashes
+				response,       # Participant's count
+				correct,        # Fixation cross for correct responses
+				wrong,          # Fixation cross for incorrect responses
+				run_performance # Dict to store run-level performance
+			)
+			exp.clock.wait(params["MAX_FEEDBACK_TIME"])
+			canvas.present() # Refresh the screen
 
-	# Clearing any key presses
-	keyboard.clear()
+	print(run_performance)
+	print(f"THE FINAL COUNT: {count}") #### CHECK
+
+	# Rename the logs according to BIDS standard and save on run-level.
+	flash_log.rename(f"sub-{exp.subject:02d}_ses-{sesID:02d}_task-flash_ts-{ts}_events.tsv")
+	flash_log.save()
 
 	# If the main task ends before the MRI protocol, instruct the participant to
 	# keep calm and remain still.
@@ -295,6 +289,9 @@ for run in range(no_runs):
 
 	# Wait for the MRI QU to end the run by pressing a key unavailable to the participant.
 	keyboard.wait(keys=[misc.constants.K_e])
+
+	# Clearing any key presses
+	keyboard.clear()
 
 	# When the MRI QU signals acquistion end, show text with performance updates.
 	mainTask_performance = f'Correct: {run_performance["CORRECT"]}, Wrong: {run_performance["INCORRECT"]}'
