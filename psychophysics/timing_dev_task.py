@@ -56,13 +56,13 @@ params = {
     "TONE_FREQUENCY"  : 392,    # Equivalent to musical tone A
     "MAX_AMPLITUDE"   : 1.1,    # Calculated through simluation (see: audioDist_sim.py)
     "DBSPL"           : 70,
-    "NO_TONES"        : 7,      # Informed by iterative singing preferences: 10.1016/j.cub.2023.02.070
+    "NO_TONES"        : 6,      # Informed by iterative singing preferences: 10.1016/j.cub.2023.02.070
 
     # Text (for instructions and goodbye message)
-    "INTRO_HEADING" : f"Welcome to the auditory detection test",
-    "INTRO_TEXT"    : (f"When you being the experiment, you will be presented with a fixation cross."
-                        " Please keep your gazed fixed to it for the duration of the experiment.\n\n"
-                        "You will then be presented with a series of tones: "
+    "INTRO_HEADING" : f"Welcome to the change detection test",
+    "INTRO_TEXT"    : (f"When the experiment starts, you will see a white + symbol in the middle of the screen."
+                        "Please keep looking at it for the entire duration of the task.\n\n"
+                        "You will hear a series of tones: "
                         "your task is to pay attention to whether any of the tones is presented at a different timing interval to the rest.\n\n "
                         "If you think you hear a tone that is presented at a different interval, please press any key with the number 1, 2, 3, or 4.\n\n"
                         "Thank you for your attention! \n\n \n\n You may now press the space bar to being."),
@@ -120,7 +120,6 @@ deltas = np.setdiff1d(np.arange(params_interest["delta_min"],
                                 params_interest["delta_step"],
                                 dtype = np.int64),
                       [0])
-
 # Add custom deviations
 extra  = np.array(params_interest["delta_extra"], dtype = np.int64)
 deltas = np.concatenate([deltas, extra])
@@ -135,6 +134,7 @@ if no_empty > 0:
     empty  = np.random.choice(possible_empty, size = no_empty, replace = False)
     deltas = np.concatenate([deltas, empty])
 deltas = np.sort(deltas)
+print(len(deltas))
 
 # Generate core sound stimuli
 sound_gen = sg.SoundGen(params["SAMPLE_RATE"], params["TAU"]) 

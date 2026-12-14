@@ -50,7 +50,6 @@ control.initialize(exp)
 # 04. CREATE & PRELOAD THE STIMULI -------------------------------------------------------
 # Handles
 keyboard = io.Keyboard()
-clock    = misc.Clock()
 
 # Text
 scanner_text = stimuli.TextScreen(
@@ -169,6 +168,7 @@ for run in range(no_runs):
 	# Extract variables specific to the current run
 	run_idx = run + 1
 	flash_run = df_flash[df_flash["run_idx"] == run_idx]
+	print(len(flash_run))
 	main_audio_values = main_audio.get(f"run-{run_idx:02d}")
 
 	# Check if quit key is pressed
@@ -187,23 +187,25 @@ for run in range(no_runs):
 	# Wait for 4 's' keys from the scanner to synchronize scanner & script onsets.
 	keyboard.wait(keys=[misc.constants.K_s]); keyboard.wait(keys=[misc.constants.K_s])
 	keyboard.wait(keys=[misc.constants.K_s]); keyboard.wait(keys=[misc.constants.K_s])
-	
+	keyboard.clear()
+
 	# # Mark the starting time of the task.
-	# task_start_time = exp.clock.time
-	# print(f"Task start: {task_start_time - run_start_time}")
+	task_start_time = exp.clock.time
+	print(f"Task start: {task_start_time - run_start_time}")
 	
 	# Play the audio stimuli
 	main_audio_values.play()
-
-	# Mark the starting time of the task.
-	task_start_time = exp.clock.time
-	print(f"Task start: {task_start_time - run_start_time}")
 	
 	# While playing the main task audiofile, flash the disk.
 	while main_audio_values.is_playing:
 
 		# Iterate through the flashes programmed for the current run.
 		for _, row in flash_run.iterrows():
+
+			# Extract isi and flash duration
+			isi = row.isi
+			n_reps = int(row.n_reps)
+			flash_duration = params["FLASH_DURATION"]
 
 			# Wait until the onset time for the distractor
 			while exp.clock.time - task_start_time < row.onset:
@@ -215,21 +217,21 @@ for run in range(no_runs):
 			
 			# Start twitch at onset
 			twons = exp.clock.time
-			for _ in range(int(row["n_reps"])):
-				twitch(
-						stimulus = circle,
-						duration = params["FLASH_DURATION"],
-						isi      = row["isi"],
-						screen   = canvas,
-						clock    = clock,
-						keyboard = keyboard
-						)
+			twitch(
+					stimulus = circle,
+					duration = flash_duration,
+					isi      = isi,
+					screen   = canvas,
+					exp      = exp,
+					keyboard = keyboard,
+					n_reps   = n_reps
+					)
 			twend = exp.clock.time
 			print(f"Actual twitch duration: {abs((twons - task_start_time) - (twend - task_start_time))}")
 			print(f"Programmed twitch duration: {row.duration}\n\n")
 
 			# Collect responses only if twitched & within max response period
-			response, rt, perfo_code = None, None, None
+			response, rt, perfo_code, keys = None, None, None, None
 			response_time_start = exp.clock.time
 
 			# Check for key presses with max response time
@@ -245,7 +247,7 @@ for run in range(no_runs):
 					key_press_time = exp.clock.time / 1000
 					
 					# Get reaction time
-					rt = (exp.clock.time - response_time_start) / 1000
+					rt = ((exp.clock.time - task_start_time) - (response_time_start - task_start_time)) / 1000
 
 					# Show feedback
 					response = keys[-1] # If multiple, we take the last key
@@ -258,11 +260,12 @@ for run in range(no_runs):
 					)
 					
 					# Log the responses
-					flash_log.write(f"{key_press_time}\t100\t{chr(response)}\t{rt}\n")
+					flash_log.write(f"{key_press_time - task_start_time}\t0\t{chr(response)}\t{rt}\n")
 
 					# Refresh the screen after max time for seeing feedback
 					exp.clock.wait(params["MAX_FEEDBACK_TIME"])
 					canvas.present() # Refresh the screen
+					break
 
 			# ------ No-key trials ------   
 			if not response:

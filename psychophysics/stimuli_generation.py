@@ -75,7 +75,7 @@ class SoundGen:
 
         return sound
 
-    #Sequence generation, with one displaced tone 
+    # Sequence generation, with one displaced tone 
     def generate_sequence(self, freq, max_amplitude, num_harmonics, tone_duration, harmonic_factor, isi, no_tones, delta, dbspl):
 
         # Convert to sec (input must be in msec)
@@ -138,48 +138,49 @@ class SoundGen:
         return sequence, displaced_tone, total_samples
         
 # Example usage:
-# if __name__ == "__main__":
-#     sample_rate = 48000  # Sample rate in Hz
-#     tau = 5              # Ramping window in msec
-#     sound_gen = SoundGen(sample_rate, tau)
+if __name__ == "__main__":
+    sample_rate = 48000  # Sample rate in Hz
+    tau = 5              # Ramping window in msec
+    sound_gen = SoundGen(sample_rate, tau)
 
 
-#     # Parameters for the sound generation
-#     freq = 392             # Frequency in Hz
-#     num_harmonics = 5      # Number of harmonics
-#     tone_duration = 50     # Duration of each tone in msec
-#     harmonic_factor = 0.7  # Harmonic amplitude decay factor
-#     no_tones = 7           # Number of tones in the sequence
+    # Parameters for the sound generation
+    freq = 392             # Frequency in Hz
+    num_harmonics = 5      # Number of harmonics
+    tone_duration = 50     # Duration of each tone in msec
+    harmonic_factor = 0.7  # Harmonic amplitude decay factor
+    no_tones = 7           # Number of tones in the sequence
 
-#     # Max safe amplitude calculated via a simulation
-#     A_max = 1.1
-#     target_rms = 0.4
+    # Max safe amplitude calculated via a simulation
+    A_max = 1.1
+    target_rms = 0.4
 
-#     # Inter-stimulus interval in msec
-#     isi_list = list(np.arange(400, 800, 100))
-#     current_isi = np.random.choice(isi_list)
+    # Inter-stimulus interval in msec
+    isi_list = list(np.arange(400, 800, 100))
+    current_isi = np.random.choice(isi_list)
 
-#     # Deviations in msec
-#     deltas = list(np.arange(-300, 301, 10))
-#     extra = [5, 15]
-#     deltas.extend(extra)
-#     current_delta = np.random.choice(deltas)
+    # Deviations in msec
+    deltas = list(np.arange(-300, 301, 10))
+    extra = [5, 15]
+    deltas.extend(extra)
+    current_delta = np.random.choice(deltas)
 
-#     # Generate the sequence
-#     sequence, displaced_tone, duration = sound_gen.generate_sequence(
-#                                                    freq,
-#                                                    A_max,
-#                                                    num_harmonics, 
-#                                                    tone_duration, 
-#                                                    harmonic_factor,
-#                                                    current_isi,
-#                                                    no_tones,
-#                                                    current_delta
-#                                                    )
-#     sd.play(sequence, samplerate = sample_rate)
-#     sd.wait()                                  
+    # Generate the sequence
+    sequence, displaced_tone, duration = sound_gen.generate_sequence(
+                                                   freq,
+                                                   A_max,
+                                                   num_harmonics, 
+                                                   tone_duration, 
+                                                   harmonic_factor,
+                                                   current_isi,
+                                                   no_tones,
+                                                   current_delta,
+                                                   65
+                                                   )
+    sd.play(sequence, samplerate = sample_rate)
+    sd.wait()                                  
 
-#     # Status
-#     print("DELTA:",          current_delta, 
-#           "ISI:",            current_isi,
-#           "TONE_DISPLACED:", displaced_tone)
+    # Status
+    print("DELTA:",          current_delta, 
+          "ISI:",            current_isi,
+          "TONE_DISPLACED:", displaced_tone)

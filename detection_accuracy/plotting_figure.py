@@ -177,7 +177,9 @@ def plot_count(df, title, x_names, x_label, y_name, y_order, y_label, y_group=No
 # 03. CREATE FIGURES -----------------------------------------------------------------------------
 # dataDir  = Path('/home/mutrosa/Documents/projects/auditory_paradigms/detection_accuracy/trials')
 # dataDir  = Path('/home/mutrosa/Documents/projects/auditory_paradigms/detection_accuracy/selected_trials')
-dataDir = Path('/home/mutrosa/Documents/projects/auditory_paradigms/detection_accuracy/PPiMP/trials')
+# dataDir = Path('/home/mutrosa/Documents/projects/auditory_paradigms/detection_accuracy/PPiMP/trials')
+dataDir = Path('/home/mutrosa/Documents/projects/auditory_paradigms/flash_detection/tests')
+
 # for idx in range(150, 300):
 #     i = idx + 1
 i = 39

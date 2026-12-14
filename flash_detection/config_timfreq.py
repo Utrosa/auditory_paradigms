@@ -4,12 +4,11 @@
 Configuration of variables for creation of main task stimuli and presentation of the task.
 Requires Expyriment version 1.0.0
 '''
-import numpy as np
 from pathlib import Path
 from expyriment import design, control, stimuli, misc, io
 
 # 00. Directories -----------------------------------------------------------------------
-n_blocks = 5
+n_blocks = 1
 homePath = Path("/home/mutrosa/Documents/projects/")
 projPath = homePath / "auditory_paradigms" / "flash_detection"
 outPath  = projPath / "tests"
@@ -60,8 +59,8 @@ params = {
                                # flashes per tone period (tone duration + 
                                # ISI. That's the max because we only
                                # have 4 buttons in the MRI response box.
-    "FLASH_ISI_MIN"  : 55,     # Longer than FLASH_DURATION
-    "FLASH_ISI_MAX"  : 65,     # Small enough so that flashes fit within tone ISI
+    "FLASH_ISI_MIN"  : 60,     # Longer than FLASH_DURATION
+    "FLASH_ISI_MAX"  : 70,     # Small enough so that flashes fit within tone ISI
     "FLASH_DURATION" : 50,     # How long is the stimulus that flashes presented for?
 
     ## Responses
@@ -194,22 +193,32 @@ def feedback_flash(current_event, response, good, bad, run_performance):
 
     return perfo_code, run_performance
 
-def twitch(stimulus, duration, isi, screen, clock, keyboard):
+def twitch(stimulus, duration, isi, screen, exp, keyboard, n_reps):
     '''
     Presents a flash, which is presented for the specified time and 
     then removed from the canvas screen. The empty screen is presented 
     for the same waiting time before another flash is drawn on the canvas.
     '''
-    
-    # Present the stimulus for the specified duration
-    s_int = stimulus.present()
-    w_int = duration - s_int
-    clock.wait(w_int)
+    for _ in range(n_reps):
 
-    # Present the screen (without the stimulus)
-    st_int = screen.present()
+        # Present the stimulus for the specified duration
+        st_int = stimulus.present()
 
-    # Wait until presenting the stimulus again
-    if not np.isnan(isi):
-        c_int = isi - st_int
-        clock.wait(int(c_int), process_control_events=True)
+        # Subtract the the time it took to execute
+        w1_int = duration - st_int
+        
+        # Wait for corrected flash duration
+        if w1_int > 0:
+            exp.clock.wait(w1_int)
+
+        # Present the screen (without the stimulus)
+        sc_int = screen.present() # get time it took to execute
+
+        # Wait until presenting the stimulus again
+        if isi:
+            # Subtract the the time it took to execute
+            w2_int = isi - sc_int
+            
+            # Wait for corrected flash duration
+            if w2_int > 0:
+                exp.clock.wait(w2_int)
