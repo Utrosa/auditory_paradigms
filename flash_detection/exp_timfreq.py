@@ -172,9 +172,6 @@ for run in range(no_runs):
 	print(len(flash_run)) #### CHECK
 	main_audio_values = main_audio.get(f"run-{run_idx:02d}")
 
-	# Check if quit key is pressed.
-	keyboard.check(keys=[misc.constants.K_y])	
-
 	# Wait for onset of the functional sequence.
 	keyboard.wait(keys=[misc.constants.K_s])
 	canvas.present()
@@ -193,12 +190,12 @@ for run in range(no_runs):
 	task_start_time = exp.clock.time
 	print(f"Task start: {task_start_time - run_start_time}")
 	
-	# Play the audio stimuli
+	# Play the audio stimuli ----------------------------------------------------------------------
 	main_audio_values.play()
-	
+
 	# While playing the main task audiofile, flash the disk.
-	for count, row in flash_run.iterrows():
-		
+	for flash_count, row in flash_run.iterrows():
+
 		# Extract isi and flash duration programmed for the current run.
 		isi = row.isi
 		n_reps = int(row.n_reps)
@@ -224,8 +221,8 @@ for run in range(no_runs):
 				n_reps   = n_reps
 				)
 		twend = exp.clock.time
-		# print(f"Actual twitch duration: {abs((twons - task_start_time) - (twend - task_start_time))}")
-		# print(f"Programmed twitch duration: {row.duration}\n\n")
+		print(f"Actual twitch duration: {abs((twons - task_start_time) - (twend - task_start_time))}")
+		print(f"Programmed twitch duration: {row.duration}\n\n")
 
 		# Collect responses only if twitched & within max response period
 		response, rt, perfo_code, keys = None, None, None, None
@@ -263,6 +260,9 @@ for run in range(no_runs):
 				exp.clock.wait(params["MAX_FEEDBACK_TIME"])
 				canvas.present() # Refresh the screen
 
+				# Record one response per trial
+				# break # If commented out, we allow multiple keys within response window (i.e.: self-corrections)
+
 		# ------ No-key trials ------   
 		if not response:
 			perfo_code, run_performance = feedback_flash(
@@ -275,8 +275,9 @@ for run in range(no_runs):
 			exp.clock.wait(params["MAX_FEEDBACK_TIME"])
 			canvas.present() # Refresh the screen
 
-	print(run_performance)
-	print(f"THE FINAL COUNT: {count}") #### CHECK
+	# If for loop finished but audio is still playing, wait until it ends
+	while main_audio_values.is_playing:
+		pass
 
 	# Rename the logs according to BIDS standard and save on run-level.
 	flash_log.rename(f"sub-{exp.subject:02d}_ses-{sesID:02d}_task-flash_ts-{ts}_events.tsv")
@@ -295,7 +296,7 @@ for run in range(no_runs):
 
 	# When the MRI QU signals acquistion end, show text with performance updates.
 	mainTask_performance = f'Correct: {run_performance["CORRECT"]}, Wrong: {run_performance["INCORRECT"]}'
-	percent_correct = f'Percentage correct: {round((run_performance["CORRECT"] / len(flash_run)) * 100)} %'
+	percent_correct = f'Percentage correct: {round((run_performance["CORRECT"] / flash_count) * 100)} %'
 	mainTask_progress = f'Runs completed: {run_idx} / {no_runs}'
 	mainTask_rest = stimuli.TextScreen(
 		params["REST_HEADING"], 
