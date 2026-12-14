@@ -15,6 +15,7 @@ nulls/
 visualize_stimuli/localizer/test
 stimuli_segments/
 data/
+data_logs/
 events/
 bids_output/
 test_data/
