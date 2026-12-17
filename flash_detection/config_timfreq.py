@@ -100,6 +100,7 @@ params = {
 
     # General visual settings ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     "CANVAS_SIZE"             : (1920,  1200), # Linux Mint monitor resolution.
+    # "CANVAS_SIZE"             : (1280, 800), # MRI monitors: 1024x768 (old), 1280x800 (new)
     "FIXATION_CROSS_SIZE"     : (40, 40),
     "FIXATION_CROSS_POSITION" : (0, 0),
     "FIXATION_CROSS_WIDTH"    : 5,

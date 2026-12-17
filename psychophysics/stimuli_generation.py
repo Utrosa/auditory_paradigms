@@ -76,7 +76,7 @@ class SoundGen:
         return sound
 
     # Sequence generation, with one displaced tone 
-    def generate_sequence(self, freq, max_amplitude, num_harmonics, tone_duration, harmonic_factor, isi, no_tones, delta, dbspl):
+    def generate_sequence(self, freq, max_amplitude, num_harmonics, tone_duration, harmonic_factor, isi, no_tones, displaced_tone, delta, dbspl):
 
         # Convert to sec (input must be in msec)
         isi = isi / 1000
@@ -96,8 +96,10 @@ class SoundGen:
         tone_samples  = int(tone_duration * self.sample_rate)
         total_samples = int(tone_samples * no_tones + (no_tones - 1) * isi_samples)
          
-        # Pick a random tone to displace
-        displaced_tone = np.random.randint(4, no_tones)
+        # Pick a random tone to displace, if not defined. In random selection,
+        # the first 3 tones are never displaced.
+        if not displaced_tone:
+            displaced_tone = np.random.randint(3, no_tones)
 
         # Generate sequence with ISI gaps between each tone
         sequence = np.array([])
@@ -135,7 +137,7 @@ class SoundGen:
 
             sequence = np.concatenate((sequence, np.zeros(current_isi)))
 
-        return sequence, displaced_tone, total_samples
+        return sequence, total_samples
         
 # Example usage:
 if __name__ == "__main__":
@@ -166,7 +168,7 @@ if __name__ == "__main__":
     current_delta = np.random.choice(deltas)
 
     # Generate the sequence
-    sequence, displaced_tone, duration = sound_gen.generate_sequence(
+    sequence, duration = sound_gen.generate_sequence(
                                                    freq,
                                                    A_max,
                                                    num_harmonics, 
@@ -182,5 +184,4 @@ if __name__ == "__main__":
 
     # Status
     print("DELTA:",          current_delta, 
-          "ISI:",            current_isi,
-          "TONE_DISPLACED:", displaced_tone)
+          "ISI:",            current_isi)

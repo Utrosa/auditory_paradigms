@@ -201,7 +201,7 @@ def create_experimental_sessions(par, comboID, save_csv=False, out_path=False):
 			# Make sure the fStd is not a deviant from the previous runs
 			if BASE_FREQ not in UNALLOWED_BASE_FREQ:
 				
-				# Current standard should not be deviant of the previous run
+				# Current standard should not be sig. different from pitDevs
 				if max_pitDev: # or min_pitDev (equivalent)
 					if BASE_FREQ > max_pitDev or BASE_FREQ < min_pitDev:
 						fStd_found = True
